@@ -227,7 +227,11 @@ class Bot:
         chosen = [a for a in ranked[:top_n]
                   if a.score() > 0.20
                   and pct_change(a.closes, 12) > -0.010
-                  and pct_change(a.closes, 6) > -0.015]
+                  and pct_change(a.closes, 6) > -0.015
+                  # A bounce inside a deep 24h slide is a falling knife,
+                  # not a squeeze breakout: skip it until the slide ends.
+                  and (len(a.closes) <= 24
+                       or pct_change(a.closes, 24) > -0.09)]
         if not chosen or cap <= 0:
             return {}
         raw = {a.symbol: max(a.score(), 0.05) / a.hourly_vol() for a in chosen}
